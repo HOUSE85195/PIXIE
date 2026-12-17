@@ -8,7 +8,7 @@ header,aside,footer,#note,#boss{position:absolute}header{top:4%;left:3%;width:mi
 small,b,kbd,footer{font:600 11px system-ui;letter-spacing:2px;text-transform:uppercase;color:#f4ce89}b{float:right;color:white;letter-spacing:1px}
 meter{display:none}.track{height:9px;background:#120f24;border:1px solid #baa073;margin:7px 0 10px;transform:skew(-22deg);padding:1px}
 i{display:block;height:100%;background:linear-gradient(90deg,#a13150,#ff745f);transition:width .1s}#bond{background:linear-gradient(90deg,#6353ed,#64fff4)}h2{font-size:clamp(18px,2vw,32px);font-weight:400;margin:6px 0}
-#quest{font:14px system-ui;color:#e6e3ff}footer{bottom:4%;width:100%;display:flex;justify-content:center;gap:2vw;letter-spacing:1px;color:#fff3d9;flex-wrap:wrap}
+#quest{font:14px system-ui;color:#e6e3ff}footer{bottom:4%;width:100%;display:flex;justify-content:center;gap:1.2vw;letter-spacing:1px;color:#fff3d9;flex-wrap:wrap}
 kbd{display:inline-block;border:1px solid #b39c73;padding:5px 8px;background:#100d20bb;margin-right:5px;border-radius:4px;letter-spacing:1px}
 #note,#boss{top:15%;left:50%;transform:translateX(-50%);text-align:center;font-size:20px}#boss{top:4%;width:27vw}
 #veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#07071ccf;line-height:1.8}#veil[hidden]{display:none}h1{margin:0;font-weight:400;font-size:6vw}button{background:#f5d59d;color:#211731;border:0;padding:14px 40px;cursor:pointer;font:bold 15px Georgia;margin:20px auto}
@@ -30,7 +30,7 @@ kbd{display:inline-block;border:1px solid #b39c73;padding:5px 8px;background:#10
 <aside><small>I &nbsp; / &nbsp; The Underdark</small><h2>The Hollow Stair</h2><div id="quest"></div></aside>
 <div id="boss" hidden><small>The Broodmother</small><div class="track"><i id="enemyhp"></i></div></div>
 <div id="note"></div><div id="aim"></div><div id="scope"></div><small id="gear"></small>
-<footer><span><kbd>WASD</kbd>Move</span><span><kbd>Shift</kbd>Sprint</span><span><kbd>LMB</kbd>Blades</span><span><kbd>RMB</kbd>Starbow</span><span><kbd>Space</kbd>Dodge</span><span><kbd>P</kbd>Pause</span></footer></main>
+<footer><span><kbd>WASD</kbd>Move</span><span><kbd>Shift</kbd>Sprint</span><span><kbd>LMB</kbd>Blades</span><span><kbd>RMB</kbd>Starbow</span><span><kbd>Space</kbd>Dodge</span><span><kbd>Q E</kbd>Turn</span><span><kbd>R</kbd>180°</span><span><kbd>P</kbd>Pause</span></footer></main>
 <div id="veil" hidden><small>Astral Ranger &nbsp; ✦ &nbsp; Chapter I</small><h1 id="title"></h1><div id="info"></div><button id="go"></button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -64,7 +64,7 @@ ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);const halo=new T.CanvasTexture(cv);
 function glow(p,c,x,y,z,s,o=.5){let m=put(p,new T.Sprite(new T.SpriteMaterial({map:halo,color:c,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:o})),x,y,z);m.scale.setScalar(s);return m}
 function shadow(p,w,d){let m=put(p,new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:halo,color:0x03000e,transparent:true,opacity:.98,depthWrite:false})),0,.025,0);m.rotation.x=-PI/2}
 const gold=0xe7ae53,ink=0x191932,teal=0x106065,ice='#87ffff',pink='#ff5277',sides=[-1,1];
-const terrain=group(world);
+const terrain=group(world),obstacles=[];
 mesh(terrain,box,0x211d36,0,-.38,-31,16,.7,90);
 for(let i=-6;i<=42;i++){
  for(let j=-3;j<=3;j++){let m=mesh(terrain,box,[0x39324e,0x38334a,0x443c58,0x322e45][i*j===0?1:Math.floor(rand()*4)],j*2.25+(i%2)*.8,-.18+rand()*.018,-2*i,2.234,.35,1.98);m.rotation.y=rand()*.013}
@@ -72,7 +72,9 @@ for(let i=-6;i<=42;i++){
  let z=-2*i,x=s*(8+rand()*3);
  mesh(terrain,rock,0x241e3e,x,3,z,2+rand()*2,5+rand()*10,3).rotation.z=rand()-.5;
  mesh(terrain,spike,0x191833,s*(rand()*9),10+rand()*4,z,1.8,4+rand()*10,1.9).rotation.x=PI;
- for(let j=0;j<4;j++)mesh(terrain,rock,0x29243e,s*(5.7+rand()*2),0,z+rand()*2,.5+rand()*1.5,rand()*2,.9).rotation.y=rand()*6;
+ for(let j=0;j<4;j++){let stone=mesh(terrain,rock,0x29243e,s*(5.7+rand()*2),0,z+rand()*2,.5+rand()*1.5,rand()*2,.9);stone.rotation.y=rand()*6;
+ if(stone.scale.y>.46)obstacles.push({x:stone.position.x,z:stone.position.z,r:Math.max(.7,stone.scale.x*.87)})
+ }
  if(i%3===0){
  let c=rand()>.5?'#5ffaff':'#c183ff',u=s*(5+rand()),h=1+rand()*3;
  for(let j=0;j<5;j++){
@@ -90,6 +92,7 @@ for(let i=-6;i<=42;i++){
  }}
 for(let z of [-14,-36,-58,-72]){
  for(let s of sides){
+ obstacles.push({x:s*4.55,z,w:.825,h:.95,r:0});
  for(let j=0;j<6;j++)mesh(terrain,box,0x393451,s*4.55,.5+j,z,1.3, .97,1.6);
  for(let y of [.3,4,5.7])mesh(terrain,box,0x756278,s*4.55,y,z,1.65,.24,1.9);
  mesh(terrain,gem,ice,s*4.55,2.6,z+.87,.24,.75,.16);glow(world,ice,s*4.55,2.6,z+1,3);
@@ -209,34 +212,86 @@ function say(s,d=2){$('note').textContent=s;notice=d}
 function flash(p,c,s){let m=glow(world,c,p.x,p.y+.72,p.z,s,1);fx.push({m,time:.32})}
 function strike(e,d){e.hp-=d;flash(e.pos,e.hp<=0?ice:pink,e.size*2);e.core.rotation.x=-.28;if(e.hp<=0){e.obj.visible=false;tone(180,32,.41);hp=min(100,hp+9);if(e===boss)say('The Broodmother falls',2)}}
 function end(mode){
- state=mode;if(mode!=='play'&&document.pointerLockElement)document.exitPointerLock();for(let k in keys)keys[k]=false;
+ state=mode;edge=0;if(mode!=='play'&&document.pointerLockElement)document.exitPointerLock();for(let k in keys)keys[k]=false;
  $('veil').hidden=mode==='play';$('title').textContent=mode==='pause'?'Paused':mode==='win'?'Beyond the veil':'The deep claims you';
- $('info').innerHTML=mode==='pause'?'Move with WASD, hold Shift to sprint. Aim with the mouse or arrow keys.<br>Left click or J swings both blades in sequence. Right click or K fires the Starbow.<br>Nyra hunts the enemy in your sights. Red dots are enemies, cyan is Nyra.<br>Space dodges. P pauses. Click the scene to capture the mouse.':mode==='win'?'The Hollow Stair is clear. Nyra slips through the starlight beside you.':'Watch for the red flash. Dodge just before the bite.';
+ $('info').innerHTML=mode==='pause'?'Move with WASD, hold Shift to sprint. Aim with the mouse or arrow keys.<br>Hold Q or E to turn. Tap R to face directly behind you.<br>Left click or J swings both blades in sequence. Right click or K fires the Starbow.<br>Nyra hunts the enemy in your sights. Red dots are enemies, cyan is Nyra.<br>Space dodges. P pauses. Click the scene to capture the mouse.':mode==='win'?'The Hollow Stair is clear. Nyra slips through the starlight beside you.':'Watch for the red flash. Dodge just before the bite.';
  $('go').textContent=mode==='pause'?'Resume':'Replay chapter'
 }
 const canvas=renderer.domElement;
-let fallback=false;
+let fallback=false,edge=0;
 function capture(){
  if(document.pointerLockElement===canvas||fallback)return;
  try{if(canvas.requestPointerLock)canvas.requestPointerLock()?.catch(failed);else failed()}catch{failed()}
 }
-function failed(){fallback=true;say('Drag to aim or use the arrow keys',4)}
+function failed(){fallback=true;say('Move to the edges to turn • R turns around',4)}
 document.onpointerlockerror=failed;
 document.onpointerlockchange=()=>{if(document.pointerLockElement===canvas){fallback=false;notice=0}else if(state==='play')end('pause')};
 $('go').onclick=()=>{if(state==='pause'){end('play');capture()}else location.reload()};
 function unlock(){if(!audio&&window.AudioContext)audio=new AudioContext()}
 onkeydown=e=>{if(e.repeat)return;unlock();let k=e.code;if(k==='KeyP'||k==='Escape'){if(state==='play'||state==='pause')end(state==='play'?'pause':'play');return}if(state!=='play')return;keys[k]=true;
+ if(k==='KeyR'){
+  yaw+=PI;edge=0;pitch=-.11;
+  // Preserve the exact half-turn. Lower the gaze for a close enemy directly behind.
+  let best=12;
+  for(let e of foes){
+   let x=e.pos.x-pos.x,z=e.pos.z-pos.z,d=hypot(x,z);
+   if(e.hp>0&&d<best&&-x*sin(yaw)-z*cos(yaw)>.94*d){
+    pitch=Math.atan2(.62*e.size-1.71,d);best=d
+   }
+  }
+ }
  if(k==='Space'&&roll<=0){e.preventDefault();dodge=.26;roll=1;tone(260,48,.23)}
 };
 onkeyup=e=>keys[e.code]=false;
 oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{if(state!=='play')return;unlock();if(document.pointerLockElement!==canvas&&!fallback){capture();return}keys['m'+e.button]=true};
 onpointerup=e=>keys['m'+e.button]=false;
-onmousemove=e=>{if(state==='play'&&(document.pointerLockElement===canvas||e.buttons)){yaw-=e.movementX*.00235;pitch=clamp(pitch-e.movementY*.00235,-1.22,1.2)}};
+onmousemove=e=>{
+ if(state!=='play')return;
+ const locked=document.pointerLockElement===canvas;
+ edge=fallback&&!locked?clamp((abs(e.clientX/innerWidth-.5)-.39)/.1,0,1)*Math.sign(innerWidth/2-e.clientX):0;
+ if(locked||fallback||e.buttons){
+  yaw-=e.movementX*.0036;pitch=clamp(pitch-e.movementY*.0036,-1.22,1.2)
+ }
+};
+canvas.onmouseleave=()=>{edge=0};
 onblur=()=>{if(state==='play')end('pause')};
 const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z);
-function travel(a,x,z,v){let f=min(1,v/(hypot(x,z)||1));a.x+=x*f;a.z+=z*f}
-say('Click to aim  •  Nyra follows your crosshair',9);
+// Ground-plane collision. Move in short steps, projecting overlaps onto each surface.
+const playerRadius=.43,catRadius=.62,enemyRadius=e=>.79*e.size;
+function separate(p,x,z,r){
+ let dx=p.x-x,dz=p.z-z,d2=dx*dx+dz*dz;
+ if(d2>=r*r)return;
+ if(d2<1e-12){p.x=x+r;return}
+ let k=r/Math.sqrt(d2);p.x=x+dx*k;p.z=z+dz*k
+}
+function scenery(p,r){
+ p.x=clamp(p.x,-4.58+r,4.58-r);p.z=clamp(p.z,-74+r,4.5-r);
+ for(let o of obstacles){
+  if(abs(p.z-o.z)>3.5)continue;
+  if(o.r)separate(p,o.x,o.z,r+o.r);
+  else separate(p,clamp(p.x,o.x-o.w,o.x+o.w),clamp(p.z,o.z-o.h,o.z+o.h),r)
+ }
+}
+function moveSolid(p,dx,dz,r){
+ let steps=max(1,Math.ceil(hypot(dx,dz)/.12));
+ for(let i=0;i<steps;i++){
+  let x=p.x,z=p.z;
+  p.x+=dx/steps;p.z+=dz/steps;
+  for(let j=0;j<4;j++){
+   scenery(p,r);
+   if(p!==pos)separate(p,pos.x,pos.z,r+playerRadius);
+   for(let e of foes)if(e.hp>0&&e.pos!==p)separate(p,e.pos.x,e.pos.z,r+enemyRadius(e));
+  }
+  // A squeezed actor must not teleport through a wall or another actor.
+  let a=p.x,b=p.z;scenery(p,r);
+  if(hypot(p.x-a,p.z-b)>.005){p.x=x;p.z=z}
+ }
+}
+function travel(a,x,z,v,r){
+ let f=min(1,v/(hypot(x,z)||1));moveSolid(a,x*f,z*f,r)
+}
+say('Click to aim  •  Q / E turn  •  R turns around',9);
 const dots=[...foes,cat].map(()=>{let dot=document.createElement('span');$('scope').appendChild(dot);return dot});
 function radar(){
  [...foes,cat].forEach((item,i)=>{
@@ -282,12 +337,12 @@ function tick(dt){
  if(notice<=0)$('note').textContent='';
  $('hit').style.opacity=max(0,Number($('hit').style.opacity)-dt*3);
  for(let i=fx.length-1;i>=0;i--){let f=fx[i];f.time-=dt;f.m.material.opacity=max(0,f.time*3);if(f.time<=0){world.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
- yaw+=dt*2.3*((+!!keys.ArrowLeft)-(+!!keys.ArrowRight));hero.rotation.y=yaw;
+ let steer=Number(!!(keys.KeyQ||keys.ArrowLeft))-Number(!!(keys.KeyE||keys.ArrowRight));
+ yaw+=dt*3.85*(steer||edge);hero.rotation.y=yaw;
  let fw=(keys.KeyW?1:0)-(keys.KeyS?1:0),rt=(keys.KeyD?1:0)-(keys.KeyA?1:0),moving=fw||rt;
  if(dodge>0&&!moving)fw=1;
  let speed=(dodge>0?14:(keys.ShiftLeft||keys.ShiftRight?8.7:5.65))*dt/(hypot(rt,fw)||1);
- pos.x=clamp(pos.x+(rt*cos(yaw)-fw*sin(yaw))*speed,-4.2,4.2);
- pos.z=clamp(pos.z-(rt*sin(yaw)+fw*cos(yaw))*speed,-73,4);
+ moveSolid(pos,(rt*cos(yaw)-fw*sin(yaw))*speed,-(rt*sin(yaw)+fw*cos(yaw))*speed,playerRadius);
  tickAim(dt);
  let alive=foes.filter(e=>e.hp>0),nearest=null,dist=Infinity,target=null,best=Infinity;
  const ray=cam.getWorldDirection(new T.Vector3());
@@ -321,7 +376,12 @@ function tick(dt){
  if(prey){goal.x+=flank*(.73+.38*prey.size);goal.z+=.5*cos(3*t)}
  goal.x=clamp(goal.x,-4.65,4.65);goal.z=clamp(goal.z,-73,5);
  let delta=distance(pet,goal);
- if(delta>.12)travel(pet,goal.x-pet.x,goal.z-pet.z,dt*(prey?11.5:8.8));
+ // Steer around the ranger when switching sides.
+ let vx=goal.x-pet.x,vz=goal.z-pet.z;
+ if(distance(pet,pos)<1.65&&vx*(pos.x-pet.x)+vz*(pos.z-pet.z)>0){
+  let sign=(pet.x>0?-1:1)*Math.sign(vz||1);vx+=sign*vz;vz-=sign*(goal.x-pet.x)
+ }
+ travel(pet,vx,vz,dt*(prey?11.5:8.8),catRadius);
  let face=prey?prey.pos:goal,heading=!prey&&delta<.2?yaw:Math.atan2(pet.x-face.x,pet.z-face.z);
  cat.rotation.y+=Math.atan2(sin(heading-cat.rotation.y),cos(heading-cat.rotation.y))*min(1,dt*13);
  if(prey&&distance(pet,prey.pos)<1.22+.5*prey.size&&bite<=0){prey.active=true;strike(prey,24);bite=.74;tone(139,59,.17)}
@@ -338,9 +398,11 @@ function tick(dt){
  if(e.wind>0){
  e.wind-=dt;e.core.rotation.x=-.54;
  if(e.wind<=0){if(d<range+.55&&dodge<=0){hp=max(0,hp-(e===boss?24:12));$('hit').style.opacity=.8;tone(110,32,.35)}e.wait=1.17}
- }else if(d>range){travel(e.pos,pos.x-e.pos.x,pos.z-e.pos.z,dt*(e===boss?2.7:2.15));e.limbs.forEach((l,i)=>l.rotation.x=.38*sin(t*14+i*3))}
+ }else if(d>range){travel(e.pos,pos.x-e.pos.x,pos.z-e.pos.z,dt*(e===boss?2.7:2.15),enemyRadius(e));e.limbs.forEach((l,i)=>l.rotation.x=.38*sin(t*14+i*3))}
  else if(e.wait<=0){e.wind=.58;flash(e.pos,pink,3);tone(240,490,.17)}
  }
+ // Nyra yields space to the player and attacking enemies.
+ moveSolid(pet,0,0,catRadius);
  dodge=max(0,dodge-dt);
  $('life').textContent=hp+' / 100';$('hp').style.width=hp+'%';
  $('status').textContent=prey&&prey.hp>0?(prey===boss?'Hunting boss':'Hunting'):'Patrolling';
@@ -353,4 +415,5 @@ let last=performance.now();
 function frame(now){let dt=clamp((now-last)/1000,0,.05);last=now;if(state==='play')tick(dt);renderer.clear();renderer.render(world,cam);renderer.clearDepth();renderer.render(view,eyes);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 </script></html>
+
 
