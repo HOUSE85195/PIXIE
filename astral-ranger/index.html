@@ -13,23 +13,31 @@ kbd{display:inline-block;border:1px solid #b39c73;padding:5px 8px;background:#10
 #note,#boss{top:15%;left:50%;transform:translateX(-50%);text-align:center;font-size:20px}#boss{top:4%;width:27vw}
 #veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#07071ccf;line-height:1.8}#veil[hidden]{display:none}h1{margin:0;font-weight:400;font-size:6vw}button{background:#f5d59d;color:#211731;border:0;padding:14px 40px;cursor:pointer;font:bold 15px Georgia;margin:20px auto}
 #hit{position:absolute;inset:0;box-shadow:inset 0 0 100px #ff2155;opacity:0}
-#aim{position:absolute;top:49%;left:50%;width:14px;height:14px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #ffefbd;box-shadow:0 0 4px #231340}
+#aim{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:29px;height:29px;border:2px solid currentColor;border-radius:50%;color:#c6ffff;box-shadow:0 0 4px #0a1326,inset 0 0 4px #0a1326}
+#aim:after{content:"";position:absolute;inset:10px;background:currentColor;border-radius:50%}
+#aim.lock{color:#ff5d72;box-shadow:0 0 10px #fd3659}
+#scope{position:absolute;left:3%;bottom:11%;width:118px;height:118px;border:1px solid #71e9eb99;border-radius:50%;background:repeating-radial-gradient(circle,#092a4366 0 18px,#92f9ff55 19px,#092a4366 20px)}
+#scope:before{content:'▲';color:white;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px}
+#scope span{position:absolute;border-radius:50%;width:7px;height:7px;background:#ff546d;transform:translate(-50%,-50%);box-shadow:0 0 6px #e83069}
+#scope span:last-child{background:#69ffff;box-shadow:0 0 7px cyan}
+#note{font:600 14px system-ui;top:20%;color:#c5fbff}
+#gear{position:absolute;right:3%;bottom:12%;text-align:right}
 @media(max-width:850px){footer{font-size:9px;gap:6px}small,b,kbd{font-size:9px;letter-spacing:1px}#note{top:23%;font-size:16px}}
 </style>
 <main><div id="hit"></div>
 <header><small>Astral Ranger</small><b id="life"></b><div class="track"><i id="hp"></i></div>
-<small style="color:#91f9ff">Nyra</small><b id="status"></b><div class="track"><i id="bond"></i></div></header>
+<small style="color:#91f9ff">Nyra</small><b id="status"></b></header>
 <aside><small>I &nbsp; / &nbsp; The Underdark</small><h2>The Hollow Stair</h2><div id="quest"></div></aside>
 <div id="boss" hidden><small>The Broodmother</small><div class="track"><i id="enemyhp"></i></div></div>
-<div id="note"></div><div id="aim"></div>
-<footer><span><kbd>WASD</kbd>Move</span><span><kbd>← →</kbd>Turn</span><span><kbd>LMB</kbd>Blades</span><span><kbd>RMB</kbd>Starbow</span><span><kbd>Q</kbd>Astral armor</span><span><kbd>Space</kbd>Dodge</span><span><kbd>P</kbd>Pause</span></footer></main>
+<div id="note"></div><div id="aim"></div><div id="scope"></div><small id="gear"></small>
+<footer><span><kbd>WASD</kbd>Move</span><span><kbd>Shift</kbd>Sprint</span><span><kbd>LMB</kbd>Blades</span><span><kbd>RMB</kbd>Starbow</span><span><kbd>Space</kbd>Dodge</span><span><kbd>P</kbd>Pause</span></footer></main>
 <div id="veil" hidden><small>Astral Ranger &nbsp; ✦ &nbsp; Chapter I</small><h1 id="title"></h1><div id="info"></div><button id="go"></button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 if(!window.THREE) $('note').textContent='Unable to load Three.js. Check your connection or open the offline edition.';
-const T=THREE,world=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.06,110),renderer=new T.WebGLRenderer({antialias:true});
+const T=THREE,world=new T.Scene(),cam=new T.PerspectiveCamera(74,1,.06,110),renderer=new T.WebGLRenderer({antialias:true});
 document.body.appendChild(renderer.domElement);
 function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.4,devicePixelRatio,1800/innerWidth));renderer.setSize(innerWidth,innerHeight)}
 onresize=resize;resize();
@@ -142,7 +150,7 @@ mesh(cape,gem,ice,0,-.46,.052,.073,.167,.035);
 const bow=group(arms[0],0,-.75,0);
 curve(bow,gold,[[0,-1,-.04],[0,-.72,.035],[0,-.32,-.23],[0,0,-.185],[0,.32,-.23],[0,.72,.035],[0,1,-.04]],.045);
 curve(bow,ice,[[0,-1,-.04],[0,0,.51],[0,1,-.04]],.013);rod(bow,ice,[0,0,.51],[0,0,-.75],.026);glow(bow,ice,0,0,-.65,1);
-const cat=group(world,2.03,0,-.68),fur=group(cat),armor=group(fur),paws=[],tail=group(fur,0,.75,.58);
+const cat=group(world,1.34,0,-4.85),fur=group(cat),armor=group(fur),paws=[],tail=group(fur,0,.75,.58);
 shadow(cat,2,3);
 const blue=0x34328d;
 ball(fur,blue,0,.71,0,.354,.374,.87);
@@ -193,58 +201,111 @@ function spider(x,z,size,hp){
 }
 spider(-1,-10,1,55);spider(2,-16,1,55);spider(-2,-29,1.2,70);spider(2,-33,.92,48);spider(0,-39,1,60);spider(0,-58,2.32,310);
 const boss=foes[5],pos=hero.position,pet=cat.position,keys={},fx=[];
-let hp=100,t=0,yaw=0,cd=0,swing=0,draw=0,side=1,power=0,recharge=0,bite=0,dodge=0,roll=0,notice=0,state='play',audio,step=0;
+let hp=100,t=0,yaw=0,cd=0,swing=0,draw=0,side=1,pitch=-.107,prey=null,bite=0,dodge=0,roll=0,notice=0,state='play',audio,step=0;
 function tone(f,end,d,v=.06){
- if(!audio)return;let a=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime;a.type='triangle';a.frequency.setValueAtTime(f,n);a.frequency.exponentialRampToValueAtTime(end,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);a.connect(g).connect(audio.destination);a.start();a.stop(n+d)
+ if(!audio)return;let a=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime;a.type='triangle';a.frequency.setValueAtTime(f,n);a.frequency.exponentialRampToValueAtTime(end,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);a. connect(g).connect(audio.destination);a.start();a.stop(n+d)
 }
 function say(s,d=2){$('note').textContent=s;notice=d}
 function flash(p,c,s){let m=glow(world,c,p.x,p.y+.72,p.z,s,1);fx.push({m,time:.32})}
 function strike(e,d){e.hp-=d;flash(e.pos,e.hp<=0?ice:pink,e.size*2);e.core.rotation.x=-.28;if(e.hp<=0){e.obj.visible=false;tone(180,32,.41);hp=min(100,hp+9);if(e===boss)say('The Broodmother falls',2)}}
 function end(mode){
- state=mode;for(let k in keys)keys[k]=false;
+ state=mode;if(mode!=='play'&&document.pointerLockElement)document.exitPointerLock();for(let k in keys)keys[k]=false;
  $('veil').hidden=mode==='play';$('title').textContent=mode==='pause'?'Paused':mode==='win'?'Beyond the veil':'The deep claims you';
- $('info').innerHTML=mode==='pause'?'Move with WASD. Drag to turn or use the arrow keys.<br>Hold left click or J for blades. Hold right click or K for the bow.<br>Face your target to aim. Dodge when the spiders rear up.<br>Q empowers Nyra for 10 seconds. Space dodges in your movement direction.':mode==='win'?'The Hollow Stair is clear. Nyra slips through the starlight beside you.':'Watch for the red flash. Dodge just before the bite.';
+ $('info').innerHTML=mode==='pause'?'Move with WASD, hold Shift to sprint. Aim with the mouse or arrow keys.<br>Left click or J swings both blades in sequence. Right click or K fires the Starbow.<br>Nyra hunts the enemy in your sights. Red dots are enemies, cyan is Nyra.<br>Space dodges. P pauses. Click the scene to capture the mouse.':mode==='win'?'The Hollow Stair is clear. Nyra slips through the starlight beside you.':'Watch for the red flash. Dodge just before the bite.';
  $('go').textContent=mode==='pause'?'Resume':'Replay chapter'
 }
-$('go').onclick=()=>state==='pause'?end('play'):location.reload();
+const canvas=renderer.domElement;
+let fallback=false;
+function capture(){
+ if(document.pointerLockElement===canvas||fallback)return;
+ try{if(canvas.requestPointerLock)canvas.requestPointerLock()?.catch(failed);else failed()}catch{failed()}
+}
+function failed(){fallback=true;say('Drag to aim or use the arrow keys',4)}
+document.onpointerlockerror=failed;
+document.onpointerlockchange=()=>{if(document.pointerLockElement===canvas){fallback=false;notice=0}else if(state==='play')end('pause')};
+$('go').onclick=()=>{if(state==='pause'){end('play');capture()}else location.reload()};
 function unlock(){if(!audio&&window.AudioContext)audio=new AudioContext()}
 onkeydown=e=>{if(e.repeat)return;unlock();let k=e.code;if(k==='KeyP'||k==='Escape'){if(state==='play'||state==='pause')end(state==='play'?'pause':'play');return}if(state!=='play')return;keys[k]=true;
- if(k==='KeyQ'&&recharge<=0){power=10;recharge=22;flash(pet,ice,6);tone(160,1050,.8);say('Nyra  ✦  Astral armor')}
  if(k==='Space'&&roll<=0){e.preventDefault();dodge=.26;roll=1;tone(260,48,.23)}
 };
 onkeyup=e=>keys[e.code]=false;
 oncontextmenu=e=>e.preventDefault();
-renderer.domElement.onpointerdown=e=>{unlock();keys['m'+e.button]=true};
+canvas.onpointerdown=e=>{if(state!=='play')return;unlock();if(document.pointerLockElement!==canvas&&!fallback){capture();return}keys['m'+e.button]=true};
 onpointerup=e=>keys['m'+e.button]=false;
-onpointermove=e=>{if(state==='play'&&e.buttons)yaw-=e.movementX*.004};
+onmousemove=e=>{if(state==='play'&&(document.pointerLockElement===canvas||e.buttons)){yaw-=e.movementX*.00235;pitch=clamp(pitch-e.movementY*.00235,-1.22,1.2)}};
 onblur=()=>{if(state==='play')end('pause')};
 const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z);
 function travel(a,x,z,v){let f=min(1,v/(hypot(x,z)||1));a.x+=x*f;a.z+=z*f}
-say('Follow the gold marks to the star gate',4);
-
+say('Click to aim  •  Nyra follows your crosshair',9);
+const dots=[...foes,cat].map(()=>{let dot=document.createElement('span');$('scope').appendChild(dot);return dot});
+function radar(){
+ [...foes,cat].forEach((item,i)=>{
+ let p=item===cat?pet:item.pos,dx=p.x-pos.x,dz=p.z-pos.z,d=hypot(dx,dz),k=min(2.35,46/(d||1)),dot=dots[i];
+ dot.hidden=item.hp<=0||d>32&&item!==cat;
+ dot.style.left=50+k*(dx*cos(yaw)-dz*sin(yaw))+'%';
+ dot.style.top=50+k*(dx*sin(yaw)+dz*cos(yaw))+'%';
+ })
+}
+// Render the hands in a second pass, clear of nearby walls.
+const view=new T.Scene(),eyes=new T.PerspectiveCamera(72,1,.01,8);
+view.add(new T.HemisphereLight(0xdafaff,0x9d85bc,1.8));put(view,new T.DirectionalLight(0xb9ffff,2.7),-2,5,2);
+renderer.autoClear=false;
+const grips=blades.map((blade,i)=>{
+ let g=group(view),s=sides[i];g.scale.setScalar(.87);g.add(blade);blade.position.set(0,0,0);blade.rotation.set(0,0,0);
+ ball(g,ink,0,0,0,.096,.101,.113);
+ rod(g,0x283752,[0,-.025,0],[s*.145,-.24,.26],.078);
+ rod(g,gold,[s*.045,-.079,.075],[s*.058,-.103,.107],.089);
+ rod(g,teal,[s*.069,-.122,.131],[s*.099,-.17,.185],.09);
+ return g
+});
+view.add(bow);bow.scale.setScalar(.65);bow.position.set(-.19,-.09,-.69);bow.rotation.z=-.24;
+hero.visible=false;light(world,0x59aaff,0,2,-4,9,10);
+function weapons(gait){
+ eyes.aspect=cam.aspect;eyes.updateProjectionMatrix();
+ bow.visible=draw>0;bow.position.z=-.69+sin(draw*6)*.08;
+ $('gear').textContent=draw?'Starbow   /   ∞':'Twin scimitars';
+ grips.forEach((g,i)=>{
+ let s=sides[i],a=side===s?sin(PI*swing/.315):0;
+ g.visible=!draw;
+ g.position.set(s*(min(.402,.32*eyes.aspect)-a*.48),-.35+.018*gait*s+.13*a-(dodge>0?.09:0),-.598-.10*a);
+ g.rotation.set(.22+.05*gait+a*.26,s*(-.155+a*.94),s*(-.305+a*1.16),'YXZ');
+ })
+}
+function tickAim(dt){
+ pitch=clamp(pitch+dt*1.42*((+!!keys.ArrowUp)-(+!!keys.ArrowDown)),-1.22,1.2);
+ cam.position.set(pos.x,1.71+.024*sin(step*2)-(dodge>0?.25:0),pos.z);
+ cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld();
+}
 function tick(dt){
  t+=dt;dust.position.y=sin(t*.48)*.46;portal.rotation.z=t*.26;
- cd-=dt;swing=max(0,swing-dt);draw=max(0,draw-dt);bite-=dt;roll-=dt;power=max(0,power-dt);recharge=max(0,recharge-dt);notice-=dt;
+ cd-=dt;swing=max(0,swing-dt);draw=max(0,draw-dt);bite-=dt;roll-=dt;notice-=dt;
  if(notice<=0)$('note').textContent='';
  $('hit').style.opacity=max(0,Number($('hit').style.opacity)-dt*3);
  for(let i=fx.length-1;i>=0;i--){let f=fx[i];f.time-=dt;f.m.material.opacity=max(0,f.time*3);if(f.time<=0){world.remove(f.m);f.m.material.dispose();fx.splice(i,1)}}
  yaw+=dt*2.3*((+!!keys.ArrowLeft)-(+!!keys.ArrowRight));hero.rotation.y=yaw;
  let fw=(keys.KeyW?1:0)-(keys.KeyS?1:0),rt=(keys.KeyD?1:0)-(keys.KeyA?1:0),moving=fw||rt;
  if(dodge>0&&!moving)fw=1;
- let speed=(dodge>0?14:5.65)*dt/(hypot(rt,fw)||1);
+ let speed=(dodge>0?14:(keys.ShiftLeft||keys.ShiftRight?8.7:5.65))*dt/(hypot(rt,fw)||1);
  pos.x=clamp(pos.x+(rt*cos(yaw)-fw*sin(yaw))*speed,-4.2,4.2);
  pos.z=clamp(pos.z-(rt*sin(yaw)+fw*cos(yaw))*speed,-73,4);
+ tickAim(dt);
  let alive=foes.filter(e=>e.hp>0),nearest=null,dist=Infinity,target=null,best=Infinity;
+ const ray=cam.getWorldDirection(new T.Vector3());
  for(let e of alive){
- let d=distance(e.pos,pos),dot=(-(e.pos.x-pos.x)*sin(yaw)-(e.pos.z-pos.z)*cos(yaw))/(d||1);
+ let d=distance(e.pos,pos);
  if(d<dist){dist=d;nearest=e}
  if(d<9)e.active=true;
- if(dot>.88&&d<26&&d+(1-dot)*32<best){target=e;best=d+(1-dot)*32}
+ let offset=e.pos.clone().add(new T.Vector3(0,.62*e.size,0)).sub(cam.position);
+ let forward=offset.dot(ray),miss=offset.addScaledVector(ray,-forward).length();
+ if(forward>0&&forward<34&&forward<best&&miss<.65*e.size+.021*forward){target=e;best=forward}
  }
- $('aim').style.borderColor=target?'#ff6479':'#ffefbd';
+ $('aim').classList.toggle('lock',!!target);
+ if(target)prey=target;
+ if(prey&&(prey.hp<=0||distance(prey.pos,pos)>38))prey=null;
+ if(!prey&&dist<9)prey=nearest;
  if(cd<=0&&(keys.m2||keys.KeyK)){
  draw=.51;cd=.56;tone(1160,340,.29);
- let a=new T.Vector3(pos.x,1.49,pos.z),b=target?target.pos.clone().add(new T.Vector3(0,.61*target.size,0)):a.clone().add(new T.Vector3(-sin(yaw)*26,0,-cos(yaw)*26));
+ let a=new T.Vector3(pos.x-.24*cos(yaw),cam.position.y-.18,pos.z+.24*sin(yaw)),b=target?target.pos.clone().add(new T.Vector3(0,.61*target.size,0)):cam.position.clone().addScaledVector(ray,34);
  let m=rod(world,ice,a.toArray(),b.toArray(),.027);m.material=m.material.clone();m.material.transparent=true;fx.push({m,time:.22});if(target){target.active=true;strike(target,24)}
  }else if(cd<=0&&(keys.m0||keys.KeyJ)){
  swing=.315;side*=-1;cd=.324;tone(460,71,.15);
@@ -252,22 +313,23 @@ function tick(dt){
  }
  if(moving)step+=dt*11;
  let gait=moving?sin(step):0;
- body.position.y=abs(gait)*.069+sin(t*3)*.015-(dodge>0?.24:0);body.rotation.x=dodge>0?-.47:0;
- cape.rotation.x=-.34-abs(gait)*.29-.05*sin(t*4);
- bow.visible=draw>0;bow.rotation.x=-1.48;
- for(let i=0;i<2;i++){
- let s=sides[i],attack=s===side?sin(PI*swing/.315):0;
- legs[i].rotation.x=s*gait*.69;arms[i].rotation.set(draw?1.48:-s*gait*.29+attack*1.52,draw?-s*.25:attack*s*1.7,draw?0:s*(.33+attack*.44));
- blades[i].visible=!draw;blades[i].rotation.y=-s*(1.12-attack*1.64)
- }
- let fight=nearest&&nearest.hp>0&&dist<(power?14:7),goal=fight?nearest.pos:new T.Vector3(pos.x+2.03*cos(yaw)-.68*sin(yaw),0,pos.z-2.03*sin(yaw)-.68*cos(yaw));
- let delta=distance(pet,goal),gap=fight?.76+.47*nearest.size:0;
- if(delta>gap+.04){cat.rotation.y=Math.atan2(pet.x-goal.x,pet.z-goal.z);travel(pet,goal.x-pet.x,goal.z-pet.z,min(delta-gap,dt*(power?12:8)))}
- pet.x=clamp(pet.x,-4.65,4.65);if(!fight&&delta<.12)cat.rotation.y=yaw-.19;
- if(fight&&delta<gap+.35&&bite<=0){strike(nearest,power?32:10);bite=power?.61:1.09;tone(139,59,.17)}
- armor.visible=power>0;cat.scale.setScalar(power?1.34:1);tail.rotation.y=sin(t*3)*.59;
- fur.position.y=.02*sin(t*4)+(bite>.87||power&&bite>.41?.12:0);
- paws.forEach((m,i)=>m.rotation.x=delta>gap+.1?sin(t*15)*(i===0||i===3?1:-1)*.58:0);
+ weapons(gait);
+ // Nyra approaches from the flank, then pounces. Idle patrol has its own rhythm.
+ if(prey&&prey.hp<=0)prey=null;
+ let flank=prey?(prey.pos.x>2?-1:1):1;
+ let goal=prey?prey.pos.clone():new T.Vector3(pos.x+cos(yaw)*(1.34+.66*sin(t*1.3))-sin(yaw)*(4.5+sin(t)),0,pos.z-sin(yaw)*(1.34+.66*sin(t*1.3))-cos(yaw)*(4.5+sin(t)));
+ if(prey){goal.x+=flank*(.73+.38*prey.size);goal.z+=.5*cos(3*t)}
+ goal.x=clamp(goal.x,-4.65,4.65);goal.z=clamp(goal.z,-73,5);
+ let delta=distance(pet,goal);
+ if(delta>.12)travel(pet,goal.x-pet.x,goal.z-pet.z,dt*(prey?11.5:8.8));
+ let face=prey?prey.pos:goal,heading=!prey&&delta<.2?yaw:Math.atan2(pet.x-face.x,pet.z-face.z);
+ cat.rotation.y+=Math.atan2(sin(heading-cat.rotation.y),cos(heading-cat.rotation.y))*min(1,dt*13);
+ if(prey&&distance(pet,prey.pos)<1.22+.5*prey.size&&bite<=0){prey.active=true;strike(prey,24);bite=.74;tone(139,59,.17)}
+ cat.scale.setScalar(1.29);tail.rotation.y=sin(t*3)*.59;
+ fur.position.y=.02*sin(t*4)+max(0,bite-.49)*.69;
+ fur.rotation.x=max(0,bite-.49)*.74;
+ paws.forEach((m,i)=>m.rotation.x=delta>.18?sin(t*15)*(i===0||i===3?1:-1)*.58:0);
+ radar();
  for(let e of alive){
  if(!e.active||e.hp<=0)continue;
  let d=distance(e.pos,pos),range=1.04+.55*e.size;
@@ -281,21 +343,14 @@ function tick(dt){
  }
  dodge=max(0,dodge-dt);
  $('life').textContent=hp+' / 100';$('hp').style.width=hp+'%';
- $('status').textContent=power?'Armored · '+Math.ceil(power)+'s':recharge?'Charging · '+Math.ceil(recharge)+'s':'Armor ready';
- $('bond').style.width=(power?power*10:100-recharge*100/22)+'%';
+ $('status').textContent=prey&&prey.hp>0?(prey===boss?'Hunting boss':'Hunting'):'Patrolling';
  $('boss').hidden=!(boss.active&&boss.hp>0);$('enemyhp').style.width=max(0,boss.hp/3.1)+'%';
  $('quest').textContent=alive.length?'Clear the passage  ·  '+(6-alive.length)+' / 6':'Enter the star gate';
  portal.visible=!alive.length;
  if(hp<=0)end('dead');else if(!alive.length&&distance(pos,portal.position)<2.55)end('win');
- cam.position.set(pos.x+sin(yaw)*4.65,3.25,pos.z+cos(yaw)*4.65);
- cam.position.x=clamp(cam.position.x+cos(yaw)*1.14,-5,5);cam.position.z-=sin(yaw)*1.14;
- cam.lookAt(pos.x-sin(yaw)*5+.49*cos(yaw),.04,pos.z-cos(yaw)*5-.49*sin(yaw));
- cam.updateMatrixWorld();
- let mark=target&&target.pos.clone().add(new T.Vector3(0,.64*target.size,0)).project(cam);
- $('aim').style.left=(mark?50+50*mark.x:50)+'%';
- $('aim').style.top=(mark?50-50*mark.y:40)+'%';
 }
 let last=performance.now();
-function frame(now){let dt=clamp((now-last)/1000,0,.05);last=now;if(state==='play')tick(dt);renderer.render(world,cam);requestAnimationFrame(frame)}
+function frame(now){let dt=clamp((now-last)/1000,0,.05);last=now;if(state==='play')tick(dt);renderer.clear();renderer.render(world,cam);renderer.clearDepth();renderer.render(view,eyes);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 </script></html>
+
